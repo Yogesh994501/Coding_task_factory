@@ -59,41 +59,52 @@ def record_walkthrough(output_mp4: Path, port: int = 8765) -> Path:
             page.wait_for_timeout(900)
             _capture_span(page, frame_dir, counter, steps=12)
 
-            # 1. Overview tab + click spark micro-interaction & scroll
+            # 1. Overview tab: sweep constellation canvas, hover SVG axis ring, & 3D tilt cards
+            for mx, my in ((420, 260), (640, 320), (960, 380), (640, 260)):
+                page.mouse.move(mx, my, steps=6)
+                _capture_span(page, frame_dir, counter, steps=3, delay_ms=90)
             page.mouse.click(640, 260)
-            _capture_span(page, frame_dir, counter, steps=8)
-            page.mouse.wheel(0, 320)
-            _capture_span(page, frame_dir, counter, steps=10)
-            page.mouse.wheel(0, -320)
             _capture_span(page, frame_dir, counter, steps=6)
+            page.mouse.wheel(0, 360)
+            page.mouse.move(360, 480, steps=6)
+            _capture_span(page, frame_dir, counter, steps=8)
+            page.mouse.move(880, 480, steps=6)
+            _capture_span(page, frame_dir, counter, steps=8)
+            page.mouse.wheel(0, -360)
+            _capture_span(page, frame_dir, counter, steps=4)
 
-            # 2. Switch to Task Inspector tab & browse tasks + files
+            # 2. Task Inspector tab: browse tasks & showcase colorized unified diff
             page.get_by_role("button", name="Inspector").click()
             page.wait_for_timeout(450)
-            _capture_span(page, frame_dir, counter, steps=10)
+            _capture_span(page, frame_dir, counter, steps=8)
             for tab_name in ("task_toml", "patch", "dockerfile", "tests", "instruction"):
                 btn = page.get_by_role("button", name=tab_name, exact=True)
                 if btn.count() > 0:
                     btn.first.click()
                     page.wait_for_timeout(250)
-                    _capture_span(page, frame_dir, counter, steps=8)
+                    _capture_span(page, frame_dir, counter, steps=10 if tab_name == "patch" else 6)
 
-            # 3. Switch to Evidence tab (Harbor Lint, NOP/Oracle rewards, Mutants, Rejected log)
+            # 3. Evidence tab: expand Mutant Drill-Down row & view Rejected/Auto-Repaired log
             page.get_by_role("button", name="Evidence").click()
             page.wait_for_timeout(450)
-            _capture_span(page, frame_dir, counter, steps=12)
+            _capture_span(page, frame_dir, counter, steps=6)
+            first_row = page.locator("tbody tr").first
+            if first_row.count() > 0:
+                first_row.click()
+                page.wait_for_timeout(300)
+                _capture_span(page, frame_dir, counter, steps=12)
             page.mouse.wheel(0, 360)
-            _capture_span(page, frame_dir, counter, steps=10)
+            _capture_span(page, frame_dir, counter, steps=8)
 
-            # 4. Switch to Pipeline Runner tab
+            # 4. Pipeline Runner tab: show SSE stream & adapter/provider controls
             page.get_by_role("button", name="Pipeline").click()
             page.wait_for_timeout(450)
-            _capture_span(page, frame_dir, counter, steps=12)
+            _capture_span(page, frame_dir, counter, steps=10)
 
             # Back to Overview
             page.get_by_role("button", name="Overview").click()
             page.wait_for_timeout(450)
-            _capture_span(page, frame_dir, counter, steps=10)
+            _capture_span(page, frame_dir, counter, steps=8)
 
             context.close()
             browser.close()
