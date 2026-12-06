@@ -1,0 +1,52 @@
+name: Task Factory CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-and-harbor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies & Harbor CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "harbor==0.25.*" httpx pytest
+
+      - name: Run unit & full-stack FastAPI tests
+        run: pytest tests/test_factory_core.py tests/test_factory_fullstack.py -v
+
+      - name: Run Harbor v0.25.0 static lint across packaged tasks
+        run: python -m factory.cli lint --tasks-dir output/tasks
+
+  frontend-dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install frontend packages
+        run: npm ci
+
+      - name: TypeScript typecheck & production build
+        run: |
+          npx tsc --noEmit
+          npm run build

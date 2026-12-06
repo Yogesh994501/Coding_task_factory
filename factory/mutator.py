@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import re
 from pathlib import Path
 
 from factory.config import FactorySettings
@@ -148,6 +149,111 @@ def _generate_python_ast_mutants(
     return mutants
 
 
+def _generate_generic_mutants(
+    settings: FactorySettings,
+    base_repo_path: Path,
+    solution: GeneratedSolution,
+) -> list[MutantSpec]:
+    """Deterministic structural mutators for TypeScript/JavaScript and C/C++ source files."""
+    mutants: list[MutantSpec] = []
+    supported_exts = (".ts", ".tsx", ".js", ".cpp", ".cc", ".h", ".hpp")
+    operators: list[tuple[str, str, callable]] = [
+        (
+            "flip_equality",
+            "Invert strict/value equality check in added logic",
+            lambda ln: ln.replace(" === ", " !== ", 1)
+            if " === " in ln and not ln.strip().startswith("//")
+            else (
+                ln.replace(" == ", " != ", 1)
+                if " == " in ln and not ln.strip().startswith("//")
+                else (
+                    ln.replace(" !== ", " === ", 1)
+                    if " !== " in ln and not ln.strip().startswith("//")
+                    else None
+                )
+            ),
+        ),
+        (
+            "drop_validation_throw",
+            "Neutralize thrown validation error in added guard",
+            lambda ln: (
+                ln[: len(ln) - len(ln.lstrip())] + "/* MUTANT: dropped throw */"
+            )
+            if ln.strip().startswith("throw ") and ln.strip().endswith(";")
+            else None,
+        ),
+        (
+            "invert_boolean",
+            "Invert boolean literal in added configuration/logic",
+            lambda ln: ln.replace("true", "false", 1)
+            if re.search(r"\btrue\b", ln) and not ln.strip().startswith("//")
+            else (
+                ln.replace("false", "true", 1)
+                if re.search(r"\bfalse\b", ln) and not ln.strip().startswith("//")
+                else None
+            ),
+        ),
+        (
+            "flip_boundary",
+            "Alter relational boundary operator",
+            lambda ln: ln.replace(" > ", " < ", 1)
+            if " > " in ln and "=>" not in ln and not ln.strip().startswith("//")
+            else (
+                ln.replace(" >= ", " > ", 1)
+                if " >= " in ln and not ln.strip().startswith("//")
+                else None
+            ),
+        ),
+    ]
+
+    for fc in solution.files:
+        if not fc.path.endswith(supported_exts) or len(mutants) >= 3:
+            continue
+        base_file = base_repo_path / fc.path
+        base_lines = (
+            set(base_file.read_text(encoding="utf-8", errors="ignore").splitlines())
+            if base_file.is_file()
+            else set()
+        )
+        lines = fc.content.splitlines()
+        cand_indices = [idx for idx, ln in enumerate(lines) if ln not in base_lines]
+
+        for mut_type, desc, fn in operators:
+            if len(mutants) >= 3:
+                break
+            for idx in cand_indices:
+                mutated_line = fn(lines[idx])
+                if mutated_line is None or mutated_line == lines[idx]:
+                    continue
+                new_lines = list(lines)
+                new_lines[idx] = mutated_line
+                new_content = "\n".join(new_lines) + "\n"
+                mutated_files = [
+                    FileChange(
+                        path=other.path,
+                        action=other.action,
+                        content=new_content if other.path == fc.path else other.content,
+                    )
+                    for other in solution.files
+                ]
+                try:
+                    diff_text = compute_git_diff(settings, base_repo_path, mutated_files)
+                except Exception:
+                    continue
+                mutants.append(
+                    MutantSpec(
+                        mutant_id=f"mutant_{len(mutants) + 1}_{mut_type}",
+                        mutation_type=mut_type,
+                        description=f"{desc} at {fc.path}:{idx + 1}",
+                        mutated_files=mutated_files,
+                        patch_diff=diff_text,
+                    )
+                )
+                break
+
+    return mutants
+
+
 def re_raise_match(line: str) -> bool:
     stripped = line.strip()
     return stripped.startswith("raise ") and not stripped.startswith("raise RuntimeError(\"MUTANT")
@@ -171,6 +277,8 @@ class MutationGenerator:
 
         if spec.repo.language == RepoLanguage.PYTHON:
             mutants = _generate_python_ast_mutants(self.settings, repo_path, solution)
+        else:
+            mutants = _generate_generic_mutants(self.settings, repo_path, solution)
 
         if len(mutants) < 2 and self.llm is not None:
             needed = count - len(mutants)

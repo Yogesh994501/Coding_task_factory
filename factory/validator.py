@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Literal
 
 from harbor.lint import lint_task
 from harbor.lint.models import DEFAULT_RULES
@@ -63,6 +64,36 @@ def compute_harbor_reward(
     if feat_passed == feat_total:
         return 1.0
     return round(feat_passed / feat_total, 6)
+
+
+def _classify_repair_target(
+    *,
+    nop_reward: float | None,
+    oracle_reward: float | None,
+    reg_passed: int,
+    reg_total: int,
+    oracle_log: str,
+) -> Literal["nop_tests", "regression_solution", "test_harness", "feature_solution", "mutation_tests"]:
+    """Classify the failure mode cleanly to route repair to tests vs. solution."""
+    if nop_reward != 0.0:
+        return "nop_tests"
+    if oracle_reward != 1.0 and reg_passed < reg_total:
+        return "regression_solution"
+    harness_markers = (
+        "isinstance(SystemExit(2)",
+        "Regex pattern did not match",
+        ".invoke(ctx,",
+        "has no attribute 'make_formatter'",
+        "got an unexpected keyword argument",
+    )
+    if oracle_reward != 1.0 and (
+        any(m in oracle_log for m in harness_markers)
+        or ("AssertionError: assert" in oracle_log and "in ''" in oracle_log)
+    ):
+        return "test_harness"
+    if oracle_reward != 1.0:
+        return "feature_solution"
+    return "mutation_tests"
 
 
 class TaskValidator:
@@ -363,12 +394,23 @@ class TaskValidator:
 
             repair_action = "Max retries exhausted"
             if attempt_num < max_attempts:
-                if nop_reward != 0.0:
+                repair_target = _classify_repair_target(
+                    nop_reward=nop_reward,
+                    oracle_reward=oracle_reward,
+                    reg_passed=reg_passed,
+                    reg_total=reg_total,
+                    oracle_log=oracle_log,
+                )
+                if repair_target == "nop_tests":
                     # Identify which specific feature nodes unexpectedly passed on unmodified baseline
                     passing_on_baseline: list[str] = []
                     with tempfile.TemporaryDirectory(prefix="nop_diag_") as dtmp:
                         drepo = Path(dtmp) / "app"
-                        shutil.copytree(base_repo_path, drepo)
+                        shutil.copytree(
+                            base_repo_path,
+                            drepo,
+                            ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"),
+                        )
                         extra = {current_tests.test_file_path: current_tests.test_file_content}
                         for fnid in current_tests.fail_to_pass_node_ids:
                             p_cnt, _, _ = self.adapter.run_test_nodes(
@@ -389,28 +431,21 @@ class TaskValidator:
                             f"to test ONLY the new feature behavior:\n{passing_on_baseline}\n\n{nop_log[:1800]}"
                         ),
                     )
-                elif oracle_reward != 1.0 and reg_passed < reg_total:
+                elif repair_target == "regression_solution":
                     repair_action = "Repaired reference solution to eliminate regression failures"
                     current_solution = self.solution_gen.repair(
                         spec=spec,
                         previous_solution=current_solution,
                         failure_log=oracle_log,
                     )
-                elif oracle_reward != 1.0 and (
-                    "isinstance(SystemExit(2)" in oracle_log
-                    or ("AssertionError: assert" in oracle_log and "in ''" in oracle_log)
-                    or "Regex pattern did not match" in oracle_log
-                    or ".invoke(ctx," in oracle_log
-                    or "has no attribute 'make_formatter'" in oracle_log
-                    or "got an unexpected keyword argument" in oracle_log
-                ):
+                elif repair_target == "test_harness":
                     repair_action = "Repaired isolated test suite to fix test-harness/spec alignment issues"
                     current_tests = self.test_gen.repair(
                         spec=spec,
                         previous_suite=current_tests,
                         failure_log=oracle_log,
                     )
-                elif oracle_reward != 1.0:
+                elif repair_target == "feature_solution":
                     repair_action = "Repaired reference solution to satisfy feature specification"
                     current_solution = self.solution_gen.repair(
                         spec=spec,

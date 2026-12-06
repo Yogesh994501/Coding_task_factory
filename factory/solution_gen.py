@@ -265,9 +265,48 @@ def _replace_snippet_in_block(block_lines: list[str], search: str, replace: str)
     return None
 
 
+def _extract_python_signatures(text: str) -> dict[str, list[str]]:
+    """Collect parameter name lists for all top-level functions and class methods."""
+    sigs: dict[str, list[str]] = {}
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return sigs
+
+    def _params(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+        names = [a.arg for a in fn.args.posonlyargs] + [a.arg for a in fn.args.args]
+        names.extend(a.arg for a in fn.args.kwonlyargs)
+        return names
+
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            sigs[node.name] = _params(node)
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    sigs[f"{node.name}.{item.name}"] = _params(item)
+    return sigs
+
+
+def _check_signature_compatibility(base_text: str, modified_text: str, rel_path: str) -> None:
+    """Verify patched Python functions/methods do not drop pre-existing baseline parameters."""
+    old_sigs = _extract_python_signatures(base_text)
+    new_sigs = _extract_python_signatures(modified_text)
+    for sym, old_params in old_sigs.items():
+        if sym not in new_sigs:
+            continue
+        new_set = set(new_sigs[sym])
+        missing = [p for p in old_params if p not in new_set]
+        if missing:
+            raise ValueError(
+                f"Signature regression in {rel_path}::{sym}: dropped baseline parameters {missing}"
+            )
+
+
 def _apply_ast_patch_plan(base_repo_path: Path, plan: PatchPlan) -> list[FileChange]:
-    """Apply AST-targeted edits cleanly without dropping existing code."""
+    """Apply AST-targeted (Python) or structural snippet (TS/C++) edits cleanly."""
     file_texts: dict[str, str] = {}
+    base_texts: dict[str, str] = {}
 
     def get_text(rel: str) -> str:
         rel_norm = rel.lstrip("/").replace("\\", "/")
@@ -275,7 +314,9 @@ def _apply_ast_patch_plan(base_repo_path: Path, plan: PatchPlan) -> list[FileCha
             p = base_repo_path / rel_norm
             if not p.is_file():
                 raise FileNotFoundError(f"Missing target file {rel_norm!r}")
-            file_texts[rel_norm] = p.read_text(encoding="utf-8").replace("\r\n", "\n")
+            raw = p.read_text(encoding="utf-8").replace("\r\n", "\n")
+            file_texts[rel_norm] = raw
+            base_texts[rel_norm] = raw
         return file_texts[rel_norm]
 
     # 1. Module-level imports & top-level additions FIRST (so symbols are available)
@@ -284,20 +325,27 @@ def _apply_ast_patch_plan(base_repo_path: Path, plan: PatchPlan) -> list[FileCha
         text = get_text(rel)
         lines = text.splitlines()
         if madd.add_imports:
-            tree = ast.parse(text)
-            insert_at = 0
-            for node in tree.body:
-                if isinstance(node, (ast.Import, ast.ImportFrom)):
-                    insert_at = getattr(node, "end_lineno", node.lineno)
-                elif isinstance(node, ast.Expr) and insert_at == 0:
-                    insert_at = getattr(node, "end_lineno", node.lineno)
             clean_imports = [
                 imp.strip() for imp in madd.add_imports if imp.strip() and imp.strip() not in text
             ]
             if clean_imports:
+                insert_at = 0
+                if rel.endswith(".py"):
+                    tree = ast.parse(text)
+                    for node in tree.body:
+                        if isinstance(node, (ast.Import, ast.ImportFrom)):
+                            insert_at = getattr(node, "end_lineno", node.lineno)
+                        elif isinstance(node, ast.Expr) and insert_at == 0:
+                            insert_at = getattr(node, "end_lineno", node.lineno)
+                else:
+                    for idx, ln in enumerate(lines):
+                        stripped = ln.strip()
+                        if stripped.startswith(("import ", "#include ")):
+                            insert_at = idx + 1
                 lines[insert_at:insert_at] = clean_imports
         if madd.append_code.strip():
-            lines.extend(["", *_reindent_to(madd.append_code, 0)])
+            indent_code = _reindent_to(madd.append_code, 0) if rel.endswith(".py") else madd.append_code.replace("\r\n", "\n").splitlines()
+            lines.extend(["", *indent_code])
         file_texts[rel] = "\n".join(lines) + "\n"
 
     # 2. Class method additions (before snippet_edits so repair edits to new methods also resolve)
@@ -350,14 +398,17 @@ def _apply_ast_patch_plan(base_repo_path: Path, plan: PatchPlan) -> list[FileCha
     for snip_idx, snip in enumerate(plan.snippet_edits, start=1):
         rel = snip.path.lstrip("/").replace("\\", "/")
         text = get_text(rel)
-        tree = ast.parse(text)
-        loc = _find_python_symbol(tree, snip.symbol)
+        if rel.endswith(".py"):
+            tree = ast.parse(text)
+            loc = _find_python_symbol(tree, snip.symbol)
+        else:
+            loc = None
         if loc is None:
             lines = text.splitlines()
             updated_file = _replace_snippet_in_block(lines, snip.search, snip.replace)
             if updated_file is None:
                 raise ValueError(
-                    f"Symbol {snip.symbol!r} not found in {rel!r} (only use symbols from EXACT AVAILABLE SYMBOLS)."
+                    f"Symbol/snippet {snip.symbol!r} not found in {rel!r}."
                 )
             candidate_text = "\n".join(updated_file) + "\n"
         else:
@@ -424,6 +475,8 @@ def _apply_ast_patch_plan(base_repo_path: Path, plan: PatchPlan) -> list[FileCha
                 ast.parse(content)
             except SyntaxError as exc:
                 raise SyntaxError(f"Modified {rel} has syntax error at line {exc.lineno}: {exc.msg}") from exc
+            if rel in base_texts:
+                _check_signature_compatibility(base_texts[rel], content, rel)
         resolved.append(FileChange(path=rel, action="modify", content=content))
 
     for cf in plan.created_files:

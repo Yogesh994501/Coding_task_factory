@@ -2,7 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes auroraShift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.08);
+  }
+}
+
+.animate-aurora {
+  animation: auroraShift 16s ease-in-out infinite;
+}
+
 @layer base {
+  body {
+    background-color: #04060c;
+    color: #e2e8f0;
+  }
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
