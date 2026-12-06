@@ -1,0 +1,19 @@
+[
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_accepts_list_of_mappings_and_callables",
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_single_dict_wrapped_in_list",
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_none_becomes_empty_list",
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_rejects_invalid_element_type",
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_rejects_callable_with_arguments",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_precedence_first_layer_wins",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_with_layer_index",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_negative_layer_index",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_layer_index_out_of_range_returns_none",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_callable_invoked_per_lookup_no_caching",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_callable_exception_propagates",
+  "tests/test_feature_layered_default_map_resolution.py::test_parameter_resolution_uses_layered_default_map",
+  "tests/test_feature_layered_default_map_resolution.py::test_parameter_source_default_map_tracked",
+  "tests/test_feature_layered_default_map_resolution.py::test_mutable_mapping_changes_reflected",
+  "tests/test_feature_layered_default_map_resolution.py::test_callable_layer_exception_during_parameter_resolution",
+  "tests/test_feature_layered_default_map_resolution.py::test_default_map_getter_returns_internal_list",
+  "tests/test_feature_layered_default_map_resolution.py::test_lookup_default_callable_value_in_layer"
+]

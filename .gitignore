@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local workspace
+.env
+.factory_work/
+
+# Dashboard
+dashboard/node_modules/
+dashboard/dist/
+
+# Harbor run logs
+output/harbor_runs/

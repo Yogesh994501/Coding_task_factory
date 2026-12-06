@@ -1,0 +1,8 @@
+[
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_before_invoke_called_before_subcommand",
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_after_invoke_called_after_subcommand_and_returns_value",
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_on_error_handles_exception_and_returns_value",
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_hook_execution_order_nested_groups",
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_before_invoke_exception_skips_subcommand_and_propagates",
+  "tests/test_feature_group_command_lifecycle_hooks.py::test_on_error_receives_click_abort_and_exit"
+]

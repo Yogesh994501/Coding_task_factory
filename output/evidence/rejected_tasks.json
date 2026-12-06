@@ -1,0 +1,13 @@
+[
+  {
+    "task_slug": "structured-help-section-groups",
+    "axis_id": "formatting_help_shell_completion",
+    "attempt_number": 1,
+    "stage": "validator_and_mutation_gate",
+    "reasons": [
+      "Baseline (nop) reward must be 0.0, got 0.1"
+    ],
+    "timestamp": "2026-12-06T18:36:22.770876+00:00",
+    "repair_action_taken": "Repaired isolated test suite so all feature tests fail on baseline (removed/rewrote 1 baseline-passing tests)"
+  }
+]

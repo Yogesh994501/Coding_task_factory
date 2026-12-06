@@ -1,0 +1,411 @@
+{
+  "generated_at": "2026-12-06T18:43:47.428783+00:00",
+  "repo_slug": "pallets/click",
+  "repo_url": "https://github.com/pallets/click",
+  "base_tag": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "harbor_version": "0.25.0",
+  "docker_available": false,
+  "llm_provider": "nvidia",
+  "llm_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "requested_count": 5,
+  "validated_count": 5,
+  "rejected_attempts_count": 1,
+  "tasks": [
+    {
+      "task_slug": "mutually-exclusive-option-groups",
+      "title": "Mutually Exclusive Option Groups",
+      "axis_id": "cli_parsing_option_interaction",
+      "axis_name": "CLI Parsing & Option Interaction",
+      "difficulty": "medium",
+      "task_dir": "C:\\Users\\yy003\\.gemini\\antigravity\\scratch\\innodata-task-factory\\output\\tasks\\mutually-exclusive-option-groups",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_lint_passed": true,
+      "execution_backend": "local_worktree_fallback",
+      "docker_available": false,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "regression_passed": 12,
+      "regression_total": 12,
+      "feature_passed": 13,
+      "feature_total": 13,
+      "mutation_killed": 3,
+      "mutation_total": 3,
+      "mutation_kill_rate": 1.0,
+      "attempts_used": 1,
+      "duration_sec": 71.06,
+      "status": "VALIDATED",
+      "attempts": [
+        {
+          "attempt_number": 1,
+          "timestamp": "2026-12-06T18:29:34.257152+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "regression_total": 12,
+          "regression_passed": 12,
+          "feature_total": 13,
+          "feature_passed": 13,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/core.py:1738",
+              "reward": 0.615385,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.70s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_flip_equality",
+              "mutation_type": "flip_equality",
+              "description": "Invert equality/inequality comparison in added logic at src/click/core.py:1733",
+              "reward": 0.461538,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.52s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_3_strip_not_condition",
+              "mutation_type": "strip_not_condition",
+              "description": "Remove negation in added if-not guard at src/click/core.py:1718",
+              "reward": 0.615385,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.59s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 71.06,
+          "passed": true,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "task_slug": "structured-paramtype-union",
+      "title": "UnionParamType Specification",
+      "axis_id": "custom_param_type_coercion",
+      "axis_name": "Custom ParamType & Coercion",
+      "difficulty": "medium",
+      "task_dir": "C:\\Users\\yy003\\.gemini\\antigravity\\scratch\\innodata-task-factory\\output\\tasks\\structured-paramtype-union",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_lint_passed": true,
+      "execution_backend": "local_worktree_fallback",
+      "docker_available": false,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "regression_passed": 12,
+      "regression_total": 12,
+      "feature_passed": 13,
+      "feature_total": 13,
+      "mutation_killed": 2,
+      "mutation_total": 2,
+      "mutation_kill_rate": 1.0,
+      "attempts_used": 1,
+      "duration_sec": 51.62,
+      "status": "VALIDATED",
+      "attempts": [
+        {
+          "attempt_number": 1,
+          "timestamp": "2026-12-06T18:30:25.892023+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "regression_total": 12,
+          "regression_passed": 12,
+          "feature_total": 13,
+          "feature_passed": 13,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/types.py:259",
+              "reward": 0.923077,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.59s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_strip_not_condition",
+              "mutation_type": "strip_not_condition",
+              "description": "Remove negation in added if-not guard at src/click/types.py:258",
+              "reward": 0.076923,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.62s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 51.62,
+          "passed": true,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "task_slug": "group-command-lifecycle-hooks",
+      "title": "Group Command Lifecycle Hooks",
+      "axis_id": "group_routing_lifecycle_hooks",
+      "axis_name": "Group Routing & Lifecycle Hooks",
+      "difficulty": "medium",
+      "task_dir": "C:\\Users\\yy003\\.gemini\\antigravity\\scratch\\innodata-task-factory\\output\\tasks\\group-command-lifecycle-hooks",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_lint_passed": true,
+      "execution_backend": "local_worktree_fallback",
+      "docker_available": false,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "regression_passed": 12,
+      "regression_total": 12,
+      "feature_passed": 6,
+      "feature_total": 6,
+      "mutation_killed": 3,
+      "mutation_total": 3,
+      "mutation_kill_rate": 1.0,
+      "attempts_used": 1,
+      "duration_sec": 66.16,
+      "status": "VALIDATED",
+      "attempts": [
+        {
+          "attempt_number": 1,
+          "timestamp": "2026-12-06T18:43:47.420106+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "regression_total": 12,
+          "regression_passed": 12,
+          "feature_total": 6,
+          "feature_passed": 6,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/core.py:2166",
+              "reward": 0.833333,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.55s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_invert_boolean_or_condition",
+              "mutation_type": "invert_boolean_or_condition",
+              "description": "Flip boolean literal or negate conditional branch at src/click/core.py:2044",
+              "reward": 0.0,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.58s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_3_strip_not_condition",
+              "mutation_type": "strip_not_condition",
+              "description": "Remove negation in added if-not guard at src/click/core.py:2062",
+              "reward": 0.666667,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.70s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 66.16,
+          "passed": true,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "task_slug": "layered-default-map-resolution",
+      "title": "Layered Default Map with Callable Resolution",
+      "axis_id": "context_env_default_map",
+      "axis_name": "Context / Env / Default-Map Resolution",
+      "difficulty": "medium",
+      "task_dir": "C:\\Users\\yy003\\.gemini\\antigravity\\scratch\\innodata-task-factory\\output\\tasks\\layered-default-map-resolution",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_lint_passed": true,
+      "execution_backend": "local_worktree_fallback",
+      "docker_available": false,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "regression_passed": 18,
+      "regression_total": 18,
+      "feature_passed": 17,
+      "feature_total": 17,
+      "mutation_killed": 3,
+      "mutation_total": 3,
+      "mutation_kill_rate": 1.0,
+      "attempts_used": 1,
+      "duration_sec": 42.27,
+      "status": "VALIDATED",
+      "attempts": [
+        {
+          "attempt_number": 1,
+          "timestamp": "2026-12-06T18:34:04.541167+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "regression_total": 18,
+          "regression_passed": 18,
+          "feature_total": 17,
+          "feature_passed": 17,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/core.py:833",
+              "reward": 0.941176,
+              "killed": true,
+              "output_excerpt": "uments.py::test_missing_arg PASSED                         [ 83%]\ntests/test_arguments.py::test_implicit_non_required PASSED               [ 88%]\ntests/test_arguments.py::test_argument_help PASSED                       [ 94%]\ntests/test_arguments.py::test_argument_help_options_only_no_arguments_section PASSED [100%]\n\n============================= 18 passed in 0.34s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_flip_equality",
+              "mutation_type": "flip_equality",
+              "description": "Invert equality/inequality comparison in added logic at src/click/core.py:827",
+              "reward": 0.647059,
+              "killed": true,
+              "output_excerpt": "uments.py::test_missing_arg PASSED                         [ 83%]\ntests/test_arguments.py::test_implicit_non_required PASSED               [ 88%]\ntests/test_arguments.py::test_argument_help PASSED                       [ 94%]\ntests/test_arguments.py::test_argument_help_options_only_no_arguments_section PASSED [100%]\n\n============================= 18 passed in 0.34s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_3_invert_boolean_or_condition",
+              "mutation_type": "invert_boolean_or_condition",
+              "description": "Flip boolean literal or negate conditional branch at src/click/core.py:784",
+              "reward": 0.941176,
+              "killed": true,
+              "output_excerpt": "uments.py::test_missing_arg PASSED                         [ 83%]\ntests/test_arguments.py::test_implicit_non_required PASSED               [ 88%]\ntests/test_arguments.py::test_argument_help PASSED                       [ 94%]\ntests/test_arguments.py::test_argument_help_options_only_no_arguments_section PASSED [100%]\n\n============================= 18 passed in 0.51s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 42.27,
+          "passed": true,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "task_slug": "structured-help-section-groups",
+      "title": "Structured Help Sections with Grouping and Sorting",
+      "axis_id": "formatting_help_shell_completion",
+      "axis_name": "Formatting / Help / Shell Completion",
+      "difficulty": "medium",
+      "task_dir": "C:\\Users\\yy003\\.gemini\\antigravity\\scratch\\innodata-task-factory\\output\\tasks\\structured-help-section-groups",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "harbor_lint_passed": true,
+      "execution_backend": "local_worktree_fallback",
+      "docker_available": false,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "regression_passed": 12,
+      "regression_total": 12,
+      "feature_passed": 9,
+      "feature_total": 9,
+      "mutation_killed": 3,
+      "mutation_total": 3,
+      "mutation_kill_rate": 1.0,
+      "attempts_used": 2,
+      "duration_sec": 180.71,
+      "status": "VALIDATED",
+      "attempts": [
+        {
+          "attempt_number": 1,
+          "timestamp": "2026-12-06T18:34:45.363452+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.1,
+          "oracle_reward": 1.0,
+          "regression_total": 12,
+          "regression_passed": 12,
+          "feature_total": 10,
+          "feature_passed": 10,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/formatting.py:296",
+              "reward": 0.9,
+              "killed": true,
+              "output_excerpt": "_abort_interrupt.py::test_interrupt_while_exiting_after_success PASSED [ 75%]\ntests/test_arguments.py::test_nargs_star PASSED                          [ 83%]\ntests/test_arguments.py::test_nargs_tup PASSED                           [ 91%]\ntests/test_arguments.py::test_nargs_mismatch_with_tuple_type PASSED      [100%]\n\n============================= 12 passed in 0.46s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_invert_boolean_or_condition",
+              "mutation_type": "invert_boolean_or_condition",
+              "description": "Flip boolean literal or negate conditional branch at src/click/formatting.py:145",
+              "reward": 0.2,
+              "killed": true,
+              "output_excerpt": "_abort_interrupt.py::test_interrupt_while_exiting_after_success PASSED [ 75%]\ntests/test_arguments.py::test_nargs_star PASSED                          [ 83%]\ntests/test_arguments.py::test_nargs_tup PASSED                           [ 91%]\ntests/test_arguments.py::test_nargs_mismatch_with_tuple_type PASSED      [100%]\n\n============================= 12 passed in 0.45s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_3_strip_not_condition",
+              "mutation_type": "strip_not_condition",
+              "description": "Remove negation in added if-not guard at src/click/formatting.py:295",
+              "reward": 0.2,
+              "killed": true,
+              "output_excerpt": "_abort_interrupt.py::test_interrupt_while_exiting_after_success PASSED [ 75%]\ntests/test_arguments.py::test_nargs_star PASSED                          [ 83%]\ntests/test_arguments.py::test_nargs_tup PASSED                           [ 91%]\ntests/test_arguments.py::test_nargs_mismatch_with_tuple_type PASSED      [100%]\n\n============================= 12 passed in 0.44s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 40.79,
+          "passed": false,
+          "failure_reasons": [
+            "Baseline (nop) reward must be 0.0, got 0.1"
+          ]
+        },
+        {
+          "attempt_number": 2,
+          "timestamp": "2026-12-06T18:37:05.291049+00:00",
+          "harbor_lint_passed": true,
+          "lint_findings": [],
+          "execution_backend": "local_worktree_fallback",
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "regression_total": 12,
+          "regression_passed": 12,
+          "feature_total": 9,
+          "feature_passed": 9,
+          "mutation_results": [
+            {
+              "mutant_id": "mutant_1_drop_validation_raise",
+              "mutation_type": "drop_validation_raise",
+              "description": "Replace raised exception with pass to simulate missing error validation at src/click/formatting.py:296",
+              "reward": 0.888889,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.32s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_2_invert_boolean_or_condition",
+              "mutation_type": "invert_boolean_or_condition",
+              "description": "Flip boolean literal or negate conditional branch at src/click/formatting.py:145",
+              "reward": 0.111111,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.32s ==============================\n\n"
+            },
+            {
+              "mutant_id": "mutant_3_strip_not_condition",
+              "mutation_type": "strip_not_condition",
+              "description": "Remove negation in added if-not guard at src/click/formatting.py:295",
+              "reward": 0.111111,
+              "killed": true,
+              "output_excerpt": "sts/test_arguments.py::test_file_args PASSED                           [ 75%]\ntests/test_arguments.py::test_path_allow_dash PASSED                     [ 83%]\ntests/test_arguments.py::test_file_atomics PASSED                        [ 91%]\ntests/test_arguments.py::test_stdout_default PASSED                      [100%]\n\n============================= 12 passed in 0.32s ==============================\n\n"
+            }
+          ],
+          "mutation_kill_rate": 1.0,
+          "duration_sec": 42.52,
+          "passed": true,
+          "failure_reasons": []
+        }
+      ]
+    }
+  ],
+  "rejected_attempts": [
+    {
+      "task_slug": "structured-help-section-groups",
+      "axis_id": "formatting_help_shell_completion",
+      "attempt_number": 1,
+      "stage": "validator_and_mutation_gate",
+      "reasons": [
+        "Baseline (nop) reward must be 0.0, got 0.1"
+      ],
+      "timestamp": "2026-12-06T18:36:22.770876+00:00",
+      "repair_action_taken": "Repaired isolated test suite so all feature tests fail on baseline (removed/rewrote 1 baseline-passing tests)"
+    }
+  ]
+}

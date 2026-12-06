@@ -1,0 +1,11 @@
+[
+  "tests/test_feature_structured_help_section_groups.py::test_help_group_basic_section_rendering",
+  "tests/test_feature_structured_help_section_groups.py::test_help_section_order_explicit_ordering",
+  "tests/test_feature_structured_help_section_groups.py::test_section_group_sort_false_preserves_declaration_order",
+  "tests/test_feature_structured_help_section_groups.py::test_deprecated_section_badge",
+  "tests/test_feature_structured_help_section_groups.py::test_default_options_section_last_unless_positioned",
+  "tests/test_feature_structured_help_section_groups.py::test_help_group_validation_errors",
+  "tests/test_feature_structured_help_section_groups.py::test_section_group_context_manager_errors",
+  "tests/test_feature_structured_help_section_groups.py::test_empty_sections_do_not_render",
+  "tests/test_feature_structured_help_section_groups.py::test_all_options_grouped_default_section_hidden"
+]

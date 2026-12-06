@@ -1,0 +1,142 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive_groups: list[list[str]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1077,8 @@
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.mutually_exclusive_groups = mutually_exclusive_groups
++        self._validate_mutually_exclusive_groups()
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1304,6 +1307,19 @@
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
++        groups = self._collect_mutually_exclusive_groups()
++        if groups:
++            unique_groups = []
++            seen_groups = set()
++            for group in groups:
++                key = tuple(sorted(group))
++                if key not in seen_groups:
++                    seen_groups.add(key)
++                    unique_groups.append(group)
++            if unique_groups:
++                with formatter.section(_("Mutually exclusive groups")):
++                    for group in unique_groups:
++                        formatter.write_text(", ".join(group))
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -1383,6 +1399,8 @@
+         for name, value in ctx.params.items():
+             if value is UNSET:
+                 ctx.params[name] = None
++
++        self._check_mutually_exclusive(ctx)
+ 
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+@@ -1651,6 +1669,76 @@
+     def __call__(self, *args: t.Any, **kwargs: t.Any) -> t.Any:
+         """Alias for :meth:`main`."""
+         return self.main(*args, **kwargs)
++
++    def _validate_mutually_exclusive_groups(self) -> None:
++        all_option_names = {}
++        for param in self.params:
++            if isinstance(param, Option):
++                for name in (*param.opts, *param.secondary_opts):
++                    all_option_names[name] = param
++        if self.mutually_exclusive_groups:
++            for group_idx, group in enumerate(self.mutually_exclusive_groups):
++                seen = set()
++                for opt_name in group:
++                    if opt_name in seen:
++                        raise ValueError(
++                            f"Option '{opt_name}' appears multiple times in mutually exclusive group {group_idx}"
++                        )
++                    seen.add(opt_name)
++                    if opt_name not in all_option_names:
++                        raise ValueError(
++                            f"Option '{opt_name}' in mutually_exclusive_groups not found in command parameters"
++                        )
++        for param in self.params:
++            if isinstance(param, Option) and param.mutually_exclusive:
++                for opt_name in param.mutually_exclusive:
++                    if opt_name not in all_option_names:
++                        raise ValueError(
++                            f"Option '{opt_name}' in mutually_exclusive not found in command parameters"
++                        )
++
++    def _collect_mutually_exclusive_groups(self) -> list[list[str]]:
++        groups = []
++        if self.mutually_exclusive_groups:
++            groups.extend(self.mutually_exclusive_groups)
++        for param in self.params:
++            if isinstance(param, Option) and param.mutually_exclusive:
++                group = list(param.opts) + list(param.secondary_opts) + list(param.mutually_exclusive)
++                seen = set()
++                unique_group = []
++                for name in group:
++                    if name not in seen:
++                        seen.add(name)
++                        unique_group.append(name)
++                groups.append(unique_group)
++        return groups
++
++    def _check_mutually_exclusive(self, ctx: Context) -> None:
++        groups = self._collect_mutually_exclusive_groups()
++        if not groups:
++            return
++        normalize = ctx.token_normalize_func or (lambda x: x)
++        norm_to_param = {}
++        for param in self.params:
++            if isinstance(param, Option):
++                for name in (*param.opts, *param.secondary_opts):
++                    norm_to_param[normalize(name)] = param
++        for group in groups:
++            provided = []
++            seen_params = set()
++            for opt_name in group:
++                param = norm_to_param.get(normalize(opt_name))
++                if param is None or param.name in seen_params:
++                    continue
++                if ctx.get_parameter_source(param.name) == ParameterSource.COMMANDLINE:
++                    seen_params.add(param.name)
++                    provided.append(opt_name)
++            if len(provided) > 1:
++                opts_str = '", "'.join(provided)
++                raise UsageError(
++                    f'Options "{opts_str}" are mutually exclusive and cannot be used together.',
++                    ctx=ctx,
++                )
+ 
+ 
+ class _FakeSubclassCheck(type):
+@@ -2999,6 +3087,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive: list[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3142,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.mutually_exclusive = mutually_exclusive
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

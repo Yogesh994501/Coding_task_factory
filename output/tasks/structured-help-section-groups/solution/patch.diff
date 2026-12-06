@@ -1,0 +1,145 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -142,6 +142,9 @@
+         self.width = width
+         self.current_indent = 0
+         self.buffer = []
++        self._in_section_group = False
++        self._section_group_sort = False
++        self._active_help_formatting = False
+ 
+     def write(self, string: str) -> None:
+         """Writes a unicode string into the internal buffer."""
+@@ -241,6 +244,8 @@
+                             second column.
+         """
+         rows = list(rows)
++        if getattr(self, '_in_section_group', False) and getattr(self, '_section_group_sort', False):
++            rows = sorted(rows, key=lambda r: r[0].lstrip('-').lower())
+         widths = measure_table(rows)
+         if len(widths) != 2:
+             raise TypeError("Expected two columns for definition list")
+@@ -286,6 +291,23 @@
+             self.dedent()
+ 
+     @contextmanager
++    def section_group(self, name: str, *, sort: bool = True, deprecated: bool = False) -> cabc.Generator[None]:
++        if not self._active_help_formatting:
++            raise RuntimeError("section_group() requires an active help formatting flow")
++        if self._in_section_group:
++            raise RuntimeError("section_group() calls cannot be nested")
++        heading = f"{name} (DEPRECATED)" if deprecated else name
++        self._in_section_group = True
++        prev_sort = self._section_group_sort
++        self._section_group_sort = sort
++        try:
++            with self.section(heading):
++                yield
++        finally:
++            self._section_group_sort = prev_sort
++            self._in_section_group = False
++
++    @contextmanager
+     def indentation(self) -> cabc.Generator[None]:
+         """A context manager that increases the indentation."""
+         self.indent()
+
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -645,9 +645,11 @@
+         .. versionchanged:: 8.0
+             Added the :attr:`formatter_class` attribute.
+         """
+-        return self.formatter_class(
++        formatter = self.formatter_class(
+             width=self.terminal_width, max_width=self.max_content_width
+         )
++        formatter._active_help_formatting = True
++        return formatter
+ 
+     def with_resource(self, context_manager: AbstractContextManager[V]) -> V:
+         """Register a resource as if it were used in a ``with``
+@@ -1047,6 +1049,7 @@
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section_order: list[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1073,9 +1076,15 @@
+         self.short_help = short_help
+         self.add_help_option = add_help_option
+         self._help_option = None
++        if help_section_order is not None and (
++            not isinstance(help_section_order, list)
++            or not all(isinstance(s, str) for s in help_section_order)
++        ):
++            raise ValueError("help_section_order must be a list of strings or None")
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.help_section_order = help_section_order
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1295,15 +1304,32 @@
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        grouped: dict[str, list[tuple[str, str]]] = {}
++        default_group = _("Options")
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+             if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
+-
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++                gname = getattr(param, "help_group", None) or default_group
++                grouped.setdefault(gname, []).append(rv)
++        if not grouped:
++            return
++        if list(grouped.keys()) == [default_group] and not self.help_section_order:
++            with formatter.section(default_group):
++                formatter.write_dl(grouped[default_group])
++            return
++        ordered: list[str] = []
++        for gname in self.help_section_order or []:
++            if gname in grouped and gname not in ordered:
++                ordered.append(gname)
++        for gname in grouped:
++            if gname != default_group and gname not in ordered:
++                ordered.append(gname)
++        if default_group in grouped and default_group not in ordered:
++            ordered.append(default_group)
++        formatter._active_help_formatting = True
++        for gname in ordered:
++            with formatter.section_group(gname, sort=True):
++                formatter.write_dl(grouped[gname])
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -2999,6 +3025,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3052,7 +3079,10 @@
+         self.allow_from_autoenv = allow_from_autoenv
+         self.show_default = show_default
+         self.show_choices = show_choices
++        if help_group is not None and not isinstance(help_group, str):
++            raise ValueError("help_group must be a string or None")
+         self.show_envvar = show_envvar
++        self.help_group = help_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

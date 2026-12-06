@@ -1,0 +1,15 @@
+[
+  "tests/test_feature_structured_paramtype_union.py::test_union_param_type_construction_valid",
+  "tests/test_feature_structured_paramtype_union.py::test_union_param_type_construction_with_custom_name",
+  "tests/test_feature_structured_paramtype_union.py::test_union_param_type_construction_empty_raises",
+  "tests/test_feature_structured_paramtype_union.py::test_union_param_type_construction_non_paramtype_raises",
+  "tests/test_feature_structured_paramtype_union.py::test_union_convert_first_succeeds",
+  "tests/test_feature_structured_paramtype_union.py::test_union_convert_all_fail_raises_badparameter",
+  "tests/test_feature_structured_paramtype_union.py::test_union_convert_catches_generic_exception",
+  "tests/test_feature_structured_paramtype_union.py::test_union_get_metavar_combines_metavars",
+  "tests/test_feature_structured_paramtype_union.py::test_union_get_metavar_filters_none",
+  "tests/test_feature_structured_paramtype_union.py::test_union_get_metavar_fallback_to_name",
+  "tests/test_feature_structured_paramtype_union.py::test_union_to_info_dict",
+  "tests/test_feature_structured_paramtype_union.py::test_union_in_click_command",
+  "tests/test_feature_structured_paramtype_union.py::test_union_in_click_command_all_fail"
+]

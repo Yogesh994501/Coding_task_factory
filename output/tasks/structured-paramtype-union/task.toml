@@ -1,0 +1,47 @@
+schema_version = "1.4"
+artifacts = [ "/tmp/harbor_collect/agent_changes.patch",]
+
+[task]
+name = "innodata/structured-paramtype-union"
+version = "1.0.0"
+description = "## Overview"
+authors = []
+keywords = [ "pallets/click", "python", "custom_param_type_coercion", "medium",]
+
+[metadata]
+repo_url = "https://github.com/pallets/click"
+repo_slug = "pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+license = "BSD-3-Clause"
+difficulty = "medium"
+category = "feature-development"
+variation_axis = "custom_param_type_coercion"
+variation_axis_name = "Custom ParamType & Coercion"
+language = "python"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+[[verifier.collect]]
+command = "mkdir -p /tmp/harbor_collect && git -C /app add -A && git -C /app diff --cached --binary > /tmp/harbor_collect/agent_changes.patch"
+service = "main"
+timeout_sec = 60.0
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

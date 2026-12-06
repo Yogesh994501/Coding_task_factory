@@ -1,0 +1,145 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import collections.abc as cabc
++from collections.abc import Mapping
+ import enum
+ import errno
+ import inspect
+@@ -387,14 +388,22 @@
+         self.obj = obj
+         self._meta = getattr(parent, "meta", {})
+ 
+-        #: A dictionary (-like object) with defaults for parameters.
++        self._default_map: list[t.Any] = []
++        self._default_map_layer_indices: dict[str, int] = {}
+         if (
+             default_map is None
+             and info_name is not None
+             and parent is not None
+-            and parent.default_map is not None
++            and parent.default_map
+         ):
+-            default_map = parent.default_map.get(info_name)
++            child_layers: list[t.Any] = []
++            for layer in parent.default_map:
++                resolved_layer = layer() if callable(layer) else layer
++                if isinstance(resolved_layer, Mapping) and info_name in resolved_layer:
++                    sub_map = resolved_layer[info_name]
++                    if isinstance(sub_map, Mapping):
++                        child_layers.append(sub_map)
++            default_map = child_layers if child_layers else None
+ 
+         self.default_map = default_map
+ 
+@@ -763,50 +772,65 @@
+         return rv
+ 
+     def _default_map_has(self, name: str | None) -> bool:
+-        """Check if :attr:`default_map` contains a real value for ``name``.
+-
+-        Returns ``False`` when the key is absent, the map is ``None``,
+-        ``name`` is ``None``, or the stored value is the internal
+-        :data:`UNSET` sentinel.
+-        """
+-        return (
+-            name is not None
+-            and self.default_map is not None
+-            and name in self.default_map
+-            and self.default_map[name] is not UNSET
+-        )
+-
+-    @t.overload
++        if name is None or not self._default_map:
++            return False
++        for layer in self._default_map:
++            mapping = layer() if callable(layer) else layer
++            if isinstance(mapping, Mapping) and name in mapping and mapping[name] is not UNSET:
++                return True
++        return False
++
+     def lookup_default(
+-        self, name: str, call: t.Literal[True] = True
+-    ) -> t.Any | None: ...
+-
+-    @t.overload
+-    def lookup_default(
+-        self, name: str, call: t.Literal[False] = ...
+-    ) -> t.Any | t.Callable[[], t.Any] | None: ...
+-
+-    def lookup_default(self, name: str, call: bool = True) -> t.Any | None:
+-        """Get the default for a parameter from :attr:`default_map`.
+-
+-        :param name: Name of the parameter.
+-        :param call: If the default is a callable, call it. Disable to
+-            return the callable instead.
+-
+-        .. versionchanged:: 8.0
+-            Added the ``call`` parameter.
+-        """
+-        if not self._default_map_has(name):
++        self, name: str, call: bool = True, layer_index: int | None = None
++    ) -> t.Any | None:
++        layers = self._default_map
++        if not layers:
+             return None
+-
+-        # Assert to make the type checker happy.
+-        assert self.default_map is not None
+-        value = self.default_map[name]
+-
+-        if call and callable(value):
+-            return value()
+-
+-        return value
++        if layer_index is not None:
++            idx = layer_index + len(layers) if layer_index < 0 else layer_index
++            if idx < 0 or idx >= len(layers):
++                return None
++            layer = layers[idx]
++            mapping = layer() if callable(layer) else layer
++            if isinstance(mapping, Mapping) and name in mapping and mapping[name] is not UNSET:
++                value = mapping[name]
++                if call and callable(value):
++                    return value()
++                return value
++            return None
++        for idx, layer in enumerate(layers):
++            mapping = layer() if callable(layer) else layer
++            if isinstance(mapping, Mapping) and name in mapping and mapping[name] is not UNSET:
++                self._default_map_layer_indices[name] = idx
++                value = mapping[name]
++                if call and callable(value):
++                    return value()
++                return value
++        return None
++
++    @property
++    def default_map(self) -> list[t.Any]:
++        return self._default_map
++
++    @default_map.setter
++    def default_map(self, value: t.Any) -> None:
++        if value is None:
++            self._default_map = []
++        elif isinstance(value, Mapping):
++            self._default_map = [value]
++        elif isinstance(value, list):
++            for i, layer in enumerate(value):
++                if isinstance(layer, Mapping):
++                    continue
++                if callable(layer):
++                    sig = inspect.signature(layer)
++                    if len(sig.parameters) != 0:
++                        raise TypeError(f"Layer {i} callable must take zero arguments")
++                else:
++                    raise TypeError(f"Layer {i} must be a Mapping or zero-arg callable")
++            self._default_map = value
++        else:
++            raise TypeError("default_map must be a Mapping, list of layers, or None")
+ 
+     def fail(self, message: str) -> t.NoReturn:
+         """Aborts the execution of the program with a specific error

@@ -1,0 +1,65 @@
+diff --git a/src/click/types.py b/src/click/types.py
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -245,6 +245,61 @@
+     @property
+     @abc.abstractmethod
+     def arity(self) -> int: ...  # type: ignore[override]
++
++
++class UnionParamType(ParamType[t.Any]):
++    """A parameter type that tries multiple converters in sequence until one succeeds."""
++
++    is_composite: t.ClassVar[bool] = True
++
++    def __init__(
++        self, param_types: list[ParamType[t.Any]], *, name: str | None = None
++    ) -> None:
++        if not param_types:
++            raise ValueError("param_types must contain at least one ParamType")
++        for ptype in param_types:
++            if not isinstance(ptype, ParamType):
++                raise ValueError(
++                    f"All elements in param_types must be ParamType instances, got {type(ptype).__name__}"
++                )
++        self.param_types = param_types
++        if name is not None:
++            self.name = name
++        else:
++            self.name = " or ".join(ptype.name for ptype in param_types)
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.Any:
++        errors: list[str] = []
++        for ptype in self.param_types:
++            try:
++                return ptype.convert(value, param, ctx)
++            except BadParameter as e:
++                errors.append(str(e))
++            except Exception as e:
++                errors.append(str(e))
++        tried = "; ".join(
++            f"{ptype.name} ({error})" for ptype, error in zip(self.param_types, errors)
++        )
++        self.fail(f"Invalid value: {value!r}. Tried: {tried}", param, ctx)
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str | None:
++        metavars = []
++        for ptype in self.param_types:
++            metavar = ptype.get_metavar(param, ctx)
++            if metavar is not None:
++                metavars.append(metavar)
++        if metavars:
++            return f"<{'|'.join(metavars)}>"
++        return self.name
++
++    def to_info_dict(self) -> ParamTypeInfoDict:
++        return {"param_type": "union", "name": self.name}
++
++    def __repr__(self) -> str:
++        return f"UnionParamType([{', '.join(repr(pt) for pt in self.param_types)}])"
++
+ 
+ 
+ if t.TYPE_CHECKING:

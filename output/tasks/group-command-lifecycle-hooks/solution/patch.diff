@@ -1,0 +1,70 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2041,6 +2041,7 @@
+         # If we're not in chain mode, we only allow the invocation of a
+         # single command but we also inform the current context about the
+         # name of the command to invoke.
++        _run_hooks = True
+         if not self.chain:
+             # Make sure the context is entered so we do not clean up
+             # resources until the result processor has worked.
+@@ -2051,7 +2052,18 @@
+                 super().invoke(ctx)
+                 sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                 with sub_ctx:
+-                    return _process_result(sub_ctx.command.invoke(sub_ctx))
++                    try:
++                        if _run_hooks:
++                            self.before_invoke(ctx)
++                        rv = sub_ctx.command.invoke(sub_ctx)
++                        if _run_hooks:
++                            rv = self.after_invoke(ctx, rv)
++                    except BaseException as exc:
++                        if not _run_hooks:
++                            raise
++                        rv = self.on_error(ctx, exc)
++                        rv = self.after_invoke(ctx, rv)
++                    return _process_result(rv)
+ 
+         # In chain mode we create the contexts step by step, but after the
+         # base command has been invoked.  Because at that point we do not
+@@ -2082,7 +2094,18 @@
+             rv = []
+             for sub_ctx in contexts:
+                 with sub_ctx:
+-                    rv.append(sub_ctx.command.invoke(sub_ctx))
++                    try:
++                        if _run_hooks:
++                            self.before_invoke(ctx)
++                        sub_rv = sub_ctx.command.invoke(sub_ctx)
++                        if _run_hooks:
++                            sub_rv = self.after_invoke(ctx, sub_rv)
++                    except BaseException as exc:
++                        if not _run_hooks:
++                            raise
++                        sub_rv = self.on_error(ctx, exc)
++                        sub_rv = self.after_invoke(ctx, sub_rv)
++                    rv.append(sub_rv)
+             return _process_result(rv)
+ 
+     def resolve_command(
+@@ -2129,6 +2152,18 @@
+         ]
+         results.extend(super().shell_complete(ctx, incomplete))
+         return results
++
++    def before_invoke(self, ctx: Context) -> None:
++        """Called before subcommand invocation."""
++        pass
++
++    def after_invoke(self, ctx: Context, return_value: t.Any) -> t.Any:
++        """Called after subcommand invocation returns."""
++        return return_value
++
++    def on_error(self, ctx: Context, exception: BaseException) -> t.Any:
++        """Called when an exception bubbles out of subcommand invocation."""
++        raise exception
+ 
+ 
+ class _MultiCommand(Group, metaclass=_FakeSubclassCheck):

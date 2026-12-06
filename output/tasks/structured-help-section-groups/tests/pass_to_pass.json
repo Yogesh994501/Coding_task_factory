@@ -1,0 +1,14 @@
+[
+  "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+  "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+  "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+  "tests/test_arguments.py::test_nargs_star",
+  "tests/test_arguments.py::test_nargs_tup",
+  "tests/test_arguments.py::test_nargs_mismatch_with_tuple_type",
+  "tests/test_arguments.py::test_nargs_err",
+  "tests/test_arguments.py::test_bytes_args",
+  "tests/test_arguments.py::test_file_args",
+  "tests/test_arguments.py::test_path_allow_dash",
+  "tests/test_arguments.py::test_file_atomics",
+  "tests/test_arguments.py::test_stdout_default"
+]

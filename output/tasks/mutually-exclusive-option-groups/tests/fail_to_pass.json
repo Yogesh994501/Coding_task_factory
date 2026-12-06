@@ -1,0 +1,15 @@
+[
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_explicit_groups_basic_conflict",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_explicit_groups_no_conflict_when_one_provided",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_option_mutually_exclusive_parameter",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_defaults_do_not_trigger_conflict",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_envvar_does_not_trigger_conflict",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_construction_error_unknown_option_in_groups",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_construction_error_duplicate_in_group",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_help_shows_mutually_exclusive_groups",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_three_option_group_conflict",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_short_and_long_form_same_option",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_overlapping_groups",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_repeated_same_option_no_conflict",
+  "tests/test_feature_mutually_exclusive_option_groups.py::test_option_mutually_exclusive_unknown_option"
+]
