@@ -23,7 +23,7 @@ jobs:
           pip install -r requirements.txt "harbor==0.25.*" httpx pytest
 
       - name: Run unit & full-stack FastAPI tests
-        run: pytest tests/test_factory_core.py tests/test_factory_fullstack.py -v
+        run: python -m pytest tests/test_factory_core.py tests/test_factory_fullstack.py -v
 
       - name: Run Harbor v0.25.0 static lint across packaged tasks
         run: python -m factory.cli lint --tasks-dir output/tasks
