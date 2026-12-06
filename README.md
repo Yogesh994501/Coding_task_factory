@@ -4,6 +4,15 @@ An automated, reusable, multi-stage Python pipeline that clones a target open-so
 
 ---
 
+## Demo Video, Solution Deck & Verified Deliverables
+
+- **Walkthrough Demo Video (MP4):** [Watch / Download `output/demo/walkthrough_demo.mp4`](https://github.com/Yogesh994501/Coding_task_factory/blob/main/output/demo/walkthrough_demo.mp4) ([Direct Raw MP4](https://github.com/Yogesh994501/Coding_task_factory/raw/main/output/demo/walkthrough_demo.mp4))
+- **Solution Deck (PDF):** [View `output/deck/Coding_Task_Factory_Solution_Deck.pdf`](output/deck/Coding_Task_Factory_Solution_Deck.pdf)
+- **Harbor v0.25.0 Validation Evidence (5/5 Validated):** [Validation Report (`VALIDATION_REPORT.md`)](output/evidence/VALIDATION_REPORT.md) | [JSON Ledger (`validation_summary.json`)](output/evidence/validation_summary.json)
+- **Generated Task Packages:** [`output/tasks/`](output/tasks) (`mutually-exclusive-option-groups`, `structured-paramtype-union`, `group-command-lifecycle-hooks`, `layered-default-map-resolution`, `structured-help-section-groups`)
+
+---
+
 ## Supported Target Repositories (Adapter Pattern)
 
 | Repository | Language | Install / Build | Test Runner | 5 Variation Axes |
